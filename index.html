@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Привычки">
+<title>Привычки</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f0;--bg3:#efefea;
+  --text:#1a1a1a;--text2:#6b6b6b;--text3:#aaaaaa;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --radius-md:10px;--radius-lg:14px;--radius-xl:22px;
+  --green:#1D9E75;--green-light:#E1F5EE;--green-border:#5DCAA5;--green-dark:#0F6E56;
+  --red-light:#FCEBEB;--red:#E24B4A;
+  --font:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#000000;
+    --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+    --green-light:#0a3326;--green-border:#1D9E75;--green-dark:#5DCAA5;
+    --red-light:#3a1010;
+  }
+}
+html,body{height:100%;background:var(--bg3);font-family:var(--font);overflow:hidden}
+.screens{position:relative;width:100%;height:100vh;overflow:hidden}
+.screen{position:absolute;inset:0;width:100%;height:100%;overflow-y:auto;background:var(--bg3);-webkit-overflow-scrolling:touch;transition:transform .35s ease,opacity .35s ease}
+#screen1{transform:translateX(0);opacity:1;z-index:2}
+#screen2{transform:translateX(100%);opacity:0;z-index:1}
+.screens.page2 #screen1{transform:translateX(-100%);opacity:0}
+.screens.page2 #screen2{transform:translateX(0);opacity:1}
+.app{max-width:430px;margin:0 auto;padding:1rem 1rem 0}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--bg);border-top:0.5px solid var(--border);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;font-size:10px;color:var(--text3);cursor:pointer;border:none;background:transparent;font-family:var(--font)}
+.nav-btn.active{color:var(--green)}
+.nav-btn i{font-size:22px}
+
+/* PAGE 1 */
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;padding-top:env(safe-area-inset-top,0.5rem)}
+.header-title{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.header-date{font-size:13px;color:var(--text2)}
+.header-right{display:flex;align-items:center;gap:10px}
+.add-icon-btn{width:36px;height:36px;border-radius:50%;background:var(--green);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0}
+.add-icon-btn i{font-size:20px}
+.week-strip{display:flex;gap:6px;margin-bottom:1.25rem;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.week-strip::-webkit-scrollbar{display:none}
+.day-pill{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border-radius:var(--radius-lg);border:0.5px solid var(--border);min-width:44px;background:var(--bg);flex-shrink:0}
+.day-pill.active{background:var(--green-light);border-color:var(--green-border)}
+.day-pill.active .day-name,.day-pill.active .day-num{color:var(--green-dark)}
+.day-pill.active .day-num{font-weight:600}
+.day-name{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+.day-num{font-size:15px;color:var(--text)}
+.progress-wrap{background:var(--bg2);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;border:0.5px solid var(--border)}
+.progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.progress-label{font-size:13px;color:var(--text2)}
+.progress-count{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.progress-track{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:99px;transition:width 0.4s ease}
+.habits-list{display:flex;flex-direction:column;gap:7px;margin-bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
+.habit-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:10px 10px 10px 12px;display:flex;align-items:center;gap:10px;transition:border-color 0.2s,background 0.2s;min-height:0;overflow:hidden}
+.habit-card.done{border-color:var(--green-border);background:var(--green-light)}
+.habit-icon{width:36px;height:36px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.habit-info{flex:1;min-width:0;cursor:pointer}
+.habit-name{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.habit-card.done .habit-name{color:var(--green-dark)}
+.habit-streak{font-size:11px;color:var(--text2);margin-top:2px}
+.habit-card.done .habit-streak{color:var(--green)}
+.check-circle{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all 0.2s}
+.check-circle i{font-size:14px;color:var(--bg);opacity:0;transition:opacity 0.2s}
+.habit-card.done .check-circle{background:var(--green);border-color:var(--green)}
+.habit-card.done .check-circle i{opacity:1}
+.delete-btn{width:26px;height:26px;border-radius:50%;border:0.5px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--text3);transition:all 0.2s}
+.delete-btn.pressed{border-color:var(--red);color:var(--red);background:var(--red-light)}
+
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:flex-end;z-index:200}
+.overlay.open{display:flex}
+.modal{background:var(--bg);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px));width:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto -4px}
+.modal-title{font-size:17px;font-weight:600;color:var(--text)}
+.emoji-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.emoji-opt{font-size:24px;text-align:center;padding:6px 4px;border-radius:var(--radius-md);border:1.5px solid transparent;cursor:pointer}
+.emoji-opt.sel{border-color:var(--green-border);background:var(--green-light)}
+.modal-input{width:100%;padding:12px 14px;border:0.5px solid var(--border2);border-radius:var(--radius-md);font-size:16px;background:var(--bg);color:var(--text);font-family:var(--font);outline:none;-webkit-appearance:none}
+.modal-input:focus{border-color:var(--green)}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-cancel{padding:14px;border-radius:var(--radius-md);border:0.5px solid var(--border2);background:transparent;font-size:15px;color:var(--text2);cursor:pointer;font-family:var(--font)}
+.btn-save{padding:14px;border-radius:var(--radius-md);border:none;background:var(--green);color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+/* CONFIRM DIALOG */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:300;padding:1.5rem}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--bg);border-radius:var(--radius-xl);padding:1.5rem 1.25rem 1.25rem;width:100%;max-width:300px;text-align:center;display:flex;flex-direction:column;gap:14px}
+.confirm-text{font-size:15px;color:var(--text);line-height:1.45}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirm-no{padding:13px;border-radius:var(--radius-md);border:0.5px solid var(--border2);background:transparent;font-size:15px;color:var(--text2);cursor:pointer;font-family:var(--font)}
+.confirm-yes{padding:13px;border-radius:var(--radius-md);border:none;background:var(--red);color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+/* PAGE 2 */
+.p2-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;padding-top:env(safe-area-inset-top,0.5rem)}
+.p2-title{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.year-card{background:var(--bg2);border-radius:var(--radius-lg);padding:1.2rem;border:0.5px solid var(--border);margin-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
+.year-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:6px}
+.year-sub{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:18px}
+.year-grid-wrap{overflow-x:auto}
+.year-grid{display:grid;grid-template-columns:repeat(31,1fr);gap:5px;min-width:340px}
+.day-cell{width:100%;aspect-ratio:1/1;border-radius:4px;background:var(--bg);border:0.5px solid var(--border)}
+.month-label{grid-column:1/-1;font-size:12px;color:var(--text2);margin-top:8px;margin-bottom:2px}
+</style>
+</head>
+<body>
+
+<div class="screens" id="screens">
+
+  <!-- PAGE 1: Сегодня -->
+  <div class="screen" id="screen1">
+    <div class="app">
+      <div class="header">
+        <div class="header-title">Привычки</div>
+        <div class="header-right">
+          <div class="header-date" id="today-label"></div>
+          <button class="add-icon-btn" onclick="openModal()"><i class="ti ti-plus"></i></button>
+        </div>
+      </div>
+      <div class="week-strip" id="week-strip"></div>
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span class="progress-label">Сегодня выполнено</span>
+          <span class="progress-count" id="prog-count">0 / 0</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+      <div class="habits-list" id="habits-list"></div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="goPage(1)"><i class="ti ti-home"></i>Сегодня</button>
+      <button class="nav-btn" onclick="goPage(2)"><i class="ti ti-chart-bar"></i>Прогресс</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Прогресс -->
+  <div class="screen" id="screen2">
+    <div class="app">
+      <div class="p2-header">
+        <div class="p2-title">Прогресс</div>
+      </div>
+      <div class="year-card">
+        <div class="year-title">📅 Год привычек</div>
+        <div class="year-sub">
+          Зелёный день — выполнены все привычки<br>
+          Серый день — данных нет
+        </div>
+        <div class="year-grid-wrap">
+          <div class="year-grid" id="year-grid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn" onclick="goPage(1)"><i class="ti ti-home"></i>Сегодня</button>
+      <button class="nav-btn active" onclick="goPage(2)"><i class="ti ti-chart-bar"></i>Прогресс</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: Новая привычка -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Новая привычка</div>
+    <div class="emoji-grid" id="emoji-grid"></div>
+    <input class="modal-input" id="habit-input" placeholder="Название привычки" maxlength="40" autocomplete="off" autocorrect="off"/>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button class="btn-save" onclick="saveHabit()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG (вместо confirm() — не работает в PWA на iOS) -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-text">Удалить привычку?</div>
+    <div class="confirm-actions">
+      <button class="confirm-no" onclick="closeConfirm(false)">Отмена</button>
+      <button class="confirm-yes" onclick="closeConfirm(true)">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EMOJIS=['📚','💧','🏃','🧴','💆','🎯','💪','🧘','🥗','😴','✍️','🌿','🎵','🧠','🫀'];
+const COLORS=['#FAEEDA','#E6F1FB','#E1F5EE','#FBEAF0','#EAF3DE','#FCEBEB'];
+const DAYS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MON_SHORT=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+
+let currentPage = 1;
+let selectedEmoji = '🎯';
+let confirmCallback = null;
+
+// --- Storage helpers (iOS PWA safe) ---
+function storeGet(key, def) {
+  try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : def; }
+  catch(e) { return def; }
+}
+function storeSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+}
+
+// State
+let habits = storeGet('h_habits', null) || [
+  {id:1,name:'Чтение 10 страниц',emoji:'📚',color:'#FAEEDA',streak:0,done:false},
+  {id:2,name:'Пить 2 л воды',emoji:'💧',color:'#E6F1FB',streak:0,done:false},
+  {id:3,name:'Шаги 10 000',emoji:'🏃',color:'#E1F5EE',streak:0,done:false},
+  {id:4,name:'Уход за лицом',emoji:'🧴',color:'#FBEAF0',streak:0,done:false},
+  {id:5,name:'Сыворотка для волос',emoji:'💆',color:'#EAF3DE',streak:0,done:false},
+];
+let history = storeGet('h_history', {});
+let lastDate = storeGet('h_lastDate', '');
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function persist(){
+  storeSet('h_habits', habits);
+  storeSet('h_history', history);
+  storeSet('h_lastDate', todayStr());
+}
+
+function checkNewDay(){
+  const today = todayStr();
+  if(lastDate && lastDate !== today){
+    const done = habits.filter(h=>h.done).length;
+    const total = habits.length;
+    history[lastDate] = total ? Math.round(done/total*100) : 0;
+    habits.forEach(h=>{ h.done=false; });
+    persist();
+  }
+  lastDate = today;
+}
+
+function init(){
+  checkNewDay();
+  const now = new Date();
+  document.getElementById('today-label').textContent = now.getDate()+' '+MONTHS[now.getMonth()];
+  renderWeek();
+  renderEmojis();
+  renderHabits();
+  scheduleReset();
+}
+
+function scheduleReset(){
+  const now = new Date();
+  const msToMidnight = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime()-now.getTime();
+  setTimeout(()=>{ checkNewDay(); renderHabits(); scheduleReset(); }, msToMidnight+500);
+}
+
+function goPage(p){
+  currentPage = p;
+  document.getElementById('screens').classList.toggle('page2', p===2);
+  // update nav active state
+  document.querySelectorAll('#screen1 .nav-btn').forEach((b,i)=>b.classList.toggle('active',i+1===p));
+  document.querySelectorAll('#screen2 .nav-btn').forEach((b,i)=>b.classList.toggle('active',i+1===p));
+  if(p===2) renderProgress();
+}
+
+function renderWeek(){
+  const strip = document.getElementById('week-strip');
+  strip.innerHTML='';
+  const today = new Date().getDay();
+  for(let i=0;i<7;i++){
+    const d=document.createElement('div');
+    d.className='day-pill'+(i===today?' active':'');
+    d.innerHTML='<span class="day-name">'+DAYS[i]+'</span><span class="day-num">'+getDayNum(i)+'</span>';
+    strip.appendChild(d);
+  }
+}
+
+function getDayNum(idx){
+  const now=new Date(),d=new Date(now);
+  d.setDate(d.getDate()+(idx-now.getDay()));
+  return d.getDate();
+}
+
+function renderHabits(){
+  const list=document.getElementById('habits-list');
+  list.innerHTML='';
+  const done=habits.filter(h=>h.done).length;
+  const total=habits.length;
+  document.getElementById('prog-count').textContent=done+' / '+total;
+  document.getElementById('prog-fill').style.width=(total?Math.round(done/total*100):0)+'%';
+
+  habits.forEach(h=>{
+    const card=document.createElement('div');
+    card.className='habit-card'+(h.done?' done':'');
+
+    const icon=document.createElement('div');
+    icon.className='habit-icon';
+    icon.style.background=h.color;
+    icon.textContent=h.emoji;
+
+    const info=document.createElement('div');
+    info.className='habit-info';
+    info.innerHTML='<div class="habit-name">'+h.name+'</div><div class="habit-streak"><i class="ti ti-flame"></i> '+h.streak+' '+sw(h.streak)+' подряд</div>';
+    info.onclick=()=>toggle(h);
+
+    const check=document.createElement('div');
+    check.className='check-circle';
+    check.innerHTML='<i class="ti ti-check"></i>';
+    check.onclick=()=>toggle(h);
+
+    const del=document.createElement('button');
+    del.className='delete-btn';
+    del.innerHTML='<i class="ti ti-trash" style="font-size:15px"></i>';
+    del.onclick=e=>{ e.stopPropagation(); askDelete(h.id); };
+
+    card.appendChild(icon);
+    card.appendChild(info);
+    card.appendChild(check);
+    card.appendChild(del);
+    list.appendChild(card);
+  });
+}
+
+function toggle(h){
+  h.done=!h.done;
+  h.streak=h.done?h.streak+1:Math.max(0,h.streak-1);
+  persist();
+  renderHabits();
+}
+
+// --- Custom confirm (iOS PWA safe) ---
+function askDelete(id){
+  confirmCallback = (yes) => {
+    if(yes){
+      habits=habits.filter(h=>h.id!==id);
+      persist();
+      renderHabits();
+    }
+  };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+
+function closeConfirm(yes){
+  document.getElementById('confirm-overlay').classList.remove('open');
+  if(confirmCallback) confirmCallback(yes);
+  confirmCallback = null;
+}
+
+function sw(n){
+  if(n%10===1&&n%100!==11)return'день';
+  if([2,3,4].includes(n%10)&&![12,13,14].includes(n%100))return'дня';
+  return'дней';
+}
+
+// ---- PAGE 2 ----
+function renderProgress(){
+  renderYearGrid();
+}
+
+function renderYearGrid(){
+  const grid=document.getElementById('year-grid');
+  if(!grid) return;
+  grid.innerHTML='';
+
+  // Only show green for days where ALL habits were done (pct===100)
+  // No red — just neutral for everything else
+  const year=new Date().getFullYear();
+
+  for(let month=0; month<12; month++){
+    const label=document.createElement('div');
+    label.className='month-label';
+    label.textContent=MON_SHORT[month];
+    grid.appendChild(label);
+
+    const daysInMonth=new Date(year, month+1, 0).getDate();
+
+    for(let day=1; day<=31; day++){
+      const cell=document.createElement('div');
+      cell.className='day-cell';
+
+      if(day <= daysInMonth){
+        const date=new Date(year, month, day);
+        const key=date.toISOString().slice(0,10);
+        const pct=history[key];
+        // Today's real-time check
+        if(key === todayStr()){
+          const done=habits.filter(h=>h.done).length;
+          const total=habits.length;
+          if(total && done===total) cell.classList.add('good');
+          // else stays neutral grey
+        } else if(pct === 100){
+          cell.classList.add('good');
+        }
+        // All other days stay neutral — no red
+      } else {
+        cell.style.visibility='hidden';
+      }
+
+      grid.appendChild(cell);
+    }
+  }
+}
+
+// Modal
+function renderEmojis(){
+  const g=document.getElementById('emoji-grid');
+  g.innerHTML='';
+  EMOJIS.forEach(e=>{
+    const d=document.createElement('div');
+    d.className='emoji-opt'+(e===selectedEmoji?' sel':'');
+    d.textContent=e;
+    d.onclick=()=>{ selectedEmoji=e; renderEmojis(); };
+    g.appendChild(d);
+  });
+}
+
+function openModal(){
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('habit-input').value='';
+  // Small delay so keyboard doesn't clash with animation on iOS
+  setTimeout(()=>document.getElementById('habit-input').focus(), 200);
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function handleOverlayClick(e){
+  if(e.target===document.getElementById('overlay')) closeModal();
+}
+
+function saveHabit(){
+  const name=document.getElementById('habit-input').value.trim();
+  if(!name) return;
+  habits.push({
+    id: Date.now(),
+    name,
+    emoji: selectedEmoji,
+    color: COLORS[habits.length % COLORS.length],
+    streak: 0,
+    done: false
+  });
+  persist();
+  closeModal();
+  renderHabits();
+}
+
+init();
+</script>
+</body>
+</html>
